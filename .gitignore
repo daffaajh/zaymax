@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+!build/libs/zaymax-1.20.1-1.0.0.jar
+out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+.vscode/
+
+# Run directory
+run/
+logs/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
