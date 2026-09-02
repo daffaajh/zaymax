@@ -20,7 +20,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
     private void zaymax$cullInvisibleEntities(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
         if (ZaymaxConfig.get().cullInvisibleEntities && entity.isInvisible()) {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && entity.getId() != mc.player.getId() && !entity.isGlowing() && !entity.isSpectator()) {
+            if (mc.player != null && entity.getId() != mc.player.getId() && !entity.hasGlowingTag() && !entity.isSpectator()) {
                 if (entity instanceof ArmorStand armorStand) {
                     if (armorStand.isMarker() || !armorStand.hasCustomName()) {
                         ci.cancel();
