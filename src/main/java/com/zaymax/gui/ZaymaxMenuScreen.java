@@ -2,6 +2,7 @@ package com.zaymax.gui;
 
 import com.zaymax.ZaymaxMod;
 import com.zaymax.config.ZaymaxConfig;
+import com.zaymax.pack.ZaymaxPackManager;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,7 +20,8 @@ public class ZaymaxMenuScreen extends Screen {
         ANIMATIONS("Animasi"),
         PARTICLES("Partikel"),
         HUD("HUD / Display"),
-        PERFORMANCE("Optimasi Performa");
+        PERFORMANCE("Optimasi"),
+        RESOURCE_PACKS("Resource Pack");
 
         public final String label;
         Tab(String label) { this.label = label; }
@@ -44,7 +46,7 @@ public class ZaymaxMenuScreen extends Screen {
 
         // Top Category Buttons (Pure White)
         Tab[] tabs = Tab.values();
-        int tabWidth = Math.min(100, (this.width - 20) / tabs.length);
+        int tabWidth = Math.min(84, (this.width - 20) / tabs.length);
         int tabStartX = centerX - (tabs.length * (tabWidth + 4)) / 2;
 
         for (int i = 0; i < tabs.length; i++) {
@@ -54,11 +56,11 @@ public class ZaymaxMenuScreen extends Screen {
             this.addRenderableWidget(Button.builder(Component.literal(title), btn -> {
                 this.currentTab = tab;
                 rebuildUI();
-            }).bounds(tabStartX + i * (tabWidth + 4), 28, tabWidth, 20).build());
+            }).bounds(tabStartX + i * (tabWidth + 4), 26, tabWidth, 20).build());
         }
 
         // Content per Tab
-        int startY = 60;
+        int startY = 56;
         int col1X = centerX - 160;
         int col2X = centerX + 10;
         int btnWidth = 150;
@@ -148,8 +150,8 @@ public class ZaymaxMenuScreen extends Screen {
             addToggle(col1X, startY + 22, btnWidth, btnHeight, "Entity/Tile Culling", cfg.entityCulling, val -> cfg.entityCulling = val);
             addToggle(col2X, startY + 22, btnWidth, btnHeight, "Unfocused 3 FPS", cfg.unfocusedFpsLimiter, val -> cfg.unfocusedFpsLimiter = val);
 
-            addToggle(col1X, startY + 44, btnWidth, btnHeight, "Entity Shadows", cfg.entityShadows, val -> cfg.entityShadows = val);
-            addToggle(col2X, startY + 44, btnWidth, btnHeight, "RAM Trimmer", cfg.memoryTrimmer, val -> cfg.memoryTrimmer = val);
+            addToggle(col1X, startY + 44, btnWidth, btnHeight, "Fast Leaves (Cull)", cfg.fastLeaves, val -> cfg.fastLeaves = val);
+            addToggle(col2X, startY + 44, btnWidth, btnHeight, "Cull Stand Tak Terlihat", cfg.cullInvisibleEntities, val -> cfg.cullInvisibleEntities = val);
 
             addToggle(col1X, startY + 66, btnWidth, btnHeight, "Fast Light Engine", cfg.fastLight, val -> cfg.fastLight = val);
             addToggle(col2X, startY + 66, btnWidth, btnHeight, "Item Stack Merge", cfg.itemStackMerge, val -> cfg.itemStackMerge = val);
@@ -157,7 +159,7 @@ public class ZaymaxMenuScreen extends Screen {
             addToggle(col1X, startY + 88, btnWidth, btnHeight, "Chunk RAM Compress", cfg.chunkMemoryOptimizer, val -> cfg.chunkMemoryOptimizer = val);
             addToggle(col2X, startY + 88, btnWidth, btnHeight, "Mob AI Throttle", cfg.mobAiThrottling, val -> cfg.mobAiThrottling = val);
 
-            // Fog Mode Button (Cycle OFF -> FAST -> FANCY in Pure White)
+            // Fog Mode Button
             String fogLabel = "Fog Mode: " + cfg.fogMode;
             this.addRenderableWidget(Button.builder(Component.literal(fogLabel), b -> {
                 if ("OFF".equalsIgnoreCase(cfg.fogMode)) cfg.fogMode = "FAST";
@@ -169,11 +171,28 @@ public class ZaymaxMenuScreen extends Screen {
 
             addToggle(col2X, startY + 110, btnWidth, btnHeight, "Pojav/HP Extreme", cfg.extremePotatoMode, val -> cfg.extremePotatoMode = val);
 
-            // One-click Ultra FPS Preset button (Pure White Text)
+            // One-click Ultra FPS Preset button
             this.addRenderableWidget(Button.builder(Component.literal("PRESET POJAV & LAPTOP KENTANG (BOOST MAX)"), b -> {
                 ZaymaxMod.applyUltraPerformancePreset();
                 rebuildUI();
             }).bounds(centerX - 160, startY + 134, 320, 22).build());
+        } else if (currentTab == Tab.RESOURCE_PACKS) {
+            addToggle(col1X, startY, btnWidth, btnHeight, "Bypass Versi Pack", cfg.bypassPackFormat, val -> cfg.bypassPackFormat = val);
+            addToggle(col2X, startY, btnWidth, btnHeight, "Auto-Load Folder Pack", cfg.autoLoadResourcePacks, val -> cfg.autoLoadResourcePacks = val);
+
+            this.addRenderableWidget(Button.builder(Component.literal("Aktifkan Semua Resource Pack"), b -> {
+                ZaymaxPackManager.enableAllPacks();
+                rebuildUI();
+            }).bounds(col1X, startY + 28, btnWidth, btnHeight).build());
+
+            this.addRenderableWidget(Button.builder(Component.literal("Muat Ulang Pack (Reload)"), b -> {
+                ZaymaxPackManager.reloadPacks();
+                rebuildUI();
+            }).bounds(col2X, startY + 28, btnWidth, btnHeight).build());
+
+            this.addRenderableWidget(Button.builder(Component.literal("Buka Folder Resource Packs"), b -> {
+                ZaymaxPackManager.openResourcePackFolder();
+            }).bounds(centerX - 160, startY + 54, 320, 22).build());
         }
 
         // Bottom Done / Back Button
@@ -182,7 +201,7 @@ public class ZaymaxMenuScreen extends Screen {
             if (this.minecraft != null) {
                 this.minecraft.setScreen(this.parent);
             }
-        }).bounds(centerX - 100, this.height - 30, 200, 20).build());
+        }).bounds(centerX - 100, this.height - 28, 200, 20).build());
     }
 
     private void addToggle(int x, int y, int w, int h, String name, boolean state, StateConsumer consumer) {
@@ -218,7 +237,12 @@ public class ZaymaxMenuScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
-        graphics.drawCenteredString(this.font, "Zay Optimizer Settings", this.width / 2, 10, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, "Zay Optimizer Settings", this.width / 2, 8, 0xFFFFFF);
+        if (currentTab == Tab.RESOURCE_PACKS) {
+            int active = ZaymaxPackManager.getActivePacksCount();
+            int total = ZaymaxPackManager.getAvailablePacksCount();
+            graphics.drawCenteredString(this.font, "Status: " + active + " Pack Aktif dari " + total + " Tersedia", this.width / 2, 140, 0xAAAAAA);
+        }
         graphics.drawString(this.font, "Author: dapa", 6, this.height - 14, 0x888888);
         super.render(graphics, mouseX, mouseY, partialTick);
     }

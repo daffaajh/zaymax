@@ -23,7 +23,10 @@
     "BlockEntityAnimMixin$EnchantTableMixin",
     "LivingEntityMixin",
     "MthMixin",
-    "PauseScreenMixin"
+    "PauseScreenMixin",
+    "LeavesBlockMixin",
+    "LivingEntityRendererMixin",
+    "PackCompatibilityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

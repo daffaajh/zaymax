@@ -4,9 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.zaymax.config.ZaymaxConfig;
 import com.zaymax.gui.ZaymaxHUD;
 import com.zaymax.gui.ZaymaxMenuScreen;
+import com.zaymax.pack.ZaymaxPackManager;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.OptionInstance;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
@@ -26,6 +26,7 @@ public class ZaymaxMod {
     public static final String MOD_ID = "zaymax";
     public static KeyMapping openMenuKey;
     private static int memoryTrimTimer = 0;
+    private static boolean packInitialized = false;
 
     public ZaymaxMod() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::clientSetup);
@@ -74,6 +75,15 @@ public class ZaymaxMod {
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
+            // Auto-load resource packs once client is fully booted and in-game/screen
+            if (!packInitialized) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.getResourcePackRepository() != null) {
+                    packInitialized = true;
+                    ZaymaxPackManager.autoLoadIfEnabled();
+                }
+            }
+
             ZaymaxConfig config = ZaymaxConfig.get();
             if (config.memoryTrimmer) {
                 memoryTrimTimer++;
@@ -133,6 +143,9 @@ public class ZaymaxMod {
             cfg.mobAiThrottling = true;
             cfg.unfocusedFpsLimiter = true;
             cfg.unfocusedFps = 3;
+            cfg.fastLeaves = true;
+            cfg.cullInvisibleEntities = true;
+            cfg.bypassPackFormat = true;
             cfg.save();
         } catch (Throwable ignored) {}
     }

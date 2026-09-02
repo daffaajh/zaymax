@@ -31,25 +31,33 @@ jobs:
       - name: Build Mod JAR
         run: ./gradlew build --no-daemon
 
-      - name: Publish GitHub Release with JAR
+      - name: Create Source ZIP
+        run: |
+          mkdir -p dist
+          cp build/libs/zaymax-1.20.1-*.jar dist/
+          zip -r dist/zaymax-${{ github.ref_name }}-sourcecode.zip . -x "*.git*" "build/*" ".gradle/*"
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ github.ref_name }}
           body: |
             ## ⚡ Zaymax Optimizer ${{ github.ref_name }} (Minecraft Forge 1.20.1)
 
-            ### 🚀 Fitur & Optimasi:
+            ### 🚀 Fitur & Pembaruan v1.0.1:
+            - **Dukungan Resource Pack:**
+              - Bypass format & versi pack (semua pack otomatis kompatibel).
+              - Auto-load & auto-detect resource pack di folder `.minecraft/resourcepacks`.
+              - Tab Resource Pack di menu `Z` (*Aktifkan Semua Pack*, *Reload Pack*, *Buka Folder Pack*).
+            - **Optimasi Anti-Lag Lanjutan:**
+              - **Smart Leaves Culling (Fast Leaves):** Menyembunyikan permukaan daun tertutup di bioma hutan.
+              - **Invisible Entity / Armor Stand Culling:** Melewati render armor stand tak terlihat & marker hologram server.
             - **Menu Zay (Tombol `Z`):** Pengaturan animasi, partikel, HUD, dan engine optimasi.
             - **Smooth Zoom (Tombol `C`):** Zoom halus + scroll mouse hingga 30x.
-            - **Core Engine & Anti-Lag:**
-              - Chunk RAM Compression & Underground Occlusion Culling.
-              - Entity & TileEntity Culling (Chest, Hopper, Banner, Armor Stand).
-              - Dynamic 3 FPS saat game unfocused / Alt-Tab.
-              - Network & Socket Low-Latency (`TCP_NODELAY`).
-              - Auto Item Stack Merge & Mob AI Distance Throttling.
             - **1-Click Preset:** "PRESET POJAV & LAPTOP KENTANG (BOOST MAX)".
 
             ~ dapa
-          files: build/libs/zaymax-1.20.1-*.jar
+          files: |
+            dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -69,6 +69,12 @@ public class ZaymaxConfig {
     public boolean mobAiThrottling = true; // Throttle AI of distant mobs
     public boolean chunkMemoryOptimizer = true; // Compress chunk palettes in RAM
     public boolean undergroundCulling = true; // Cull occluded underground sub-chunks
+    public boolean fastLeaves = true; // Smart cull adjacent leaves faces (boost forest FPS)
+    public boolean cullInvisibleEntities = true; // Skip rendering invisible armor stands/markers
+
+    // Resource Pack Settings
+    public boolean bypassPackFormat = true; // Make all resource packs compatible (no version warning/block)
+    public boolean autoLoadResourcePacks = true; // Auto-load & activate resource packs from folder
 
     private static ZaymaxConfig INSTANCE;
 

@@ -14,7 +14,7 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'org.spongepowered.mixin'
 
 group = 'com.zaymax'
-version = '1.0.0'
+version = '1.0.1'
 archivesBaseName = 'zaymax-1.20.1'
 
 java {
