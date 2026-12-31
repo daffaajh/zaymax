@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "zaymax",
+  "version": "2.0.0",
+  "name": "Zaymax Optimizer",
+  "description": "Client Performance Optimizer for Minecraft Fabric 1.20.1. Features chunk upload budgeting, safe entity & block entity culling, fast leaves, particle & animation controls, zero-allocation HUD, smooth zoom, and presets.",
+  "authors": [
+    "dapa"
+  ],
+  "contact": {
+    "homepage": "https://github.com/daffaajh"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.zaymax.ZaymaxClientMod"
+    ]
+  },
+  "mixins": [
+    "zaymax.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

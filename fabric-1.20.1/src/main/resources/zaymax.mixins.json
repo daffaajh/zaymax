@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.zaymax.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ChunkRenderDispatcherMixin",
+    "LevelRendererMixin",
+    "BlockEntityRenderDispatcherMixin",
+    "LeavesBlockMixin",
+    "ParticleEngineMixin",
+    "ItemRendererMixin",
+    "EntityRenderDispatcherMixin",
+    "LivingEntityRendererMixin",
+    "FogRendererMixin",
+    "GameRendererMixin",
+    "MouseHandlerMixin",
+    "MinecraftMixin",
+    "ChatComponentMixin",
+    "TextureAtlasSpriteMixin",
+    "PauseScreenMixin",
+    "PackCompatibilityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

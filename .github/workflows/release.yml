@@ -1,9 +1,12 @@
-name: Release Zaymax Mod
+name: Release Zaymax Optimizer (Multi-Version)
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,45 +19,64 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java 17 (for Forge 1.20.1)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Java 21 (default for Fabric 1.20.1 - 1.21.4+)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Mod JAR
-        run: ./gradlew build --no-daemon
+      - name: Build Fabric 1.20.1, 1.21.1, 1.21.4
+        run: ./gradlew :common:build :fabric-1.20.1:build :fabric-1.21.1:build :fabric-1.21.4:build --no-daemon
 
-      - name: Create Source ZIP
+      - name: Build Forge 1.20.1
+        run: ./gradlew -p forge-1.20.1 build --no-daemon
+
+      - name: Collect Release Artifacts
         run: |
           mkdir -p dist
-          cp build/libs/zaymax-1.20.1-*.jar dist/
-          zip -r dist/zaymax-${{ github.ref_name }}-sourcecode.zip . -x "*.git*" "build/*" ".gradle/*"
+          cp forge-1.20.1/build/libs/zaymax-forge-1.20.1-*.jar dist/
+          cp fabric-1.20.1/build/libs/zaymax-fabric-1.20.1-*.jar dist/
+          cp fabric-1.21.1/build/libs/zaymax-fabric-1.21.1-*.jar dist/
+          cp fabric-1.21.4/build/libs/zaymax-fabric-1.21.4-*.jar dist/
+          rm -f dist/*-sources.jar dist/*-dev.jar
+          zip -r dist/zaymax-${{ github.ref_name || 'dev' }}-sourcecode.zip . -x "*.git*" "*/build/*" "build/*" ".gradle/*" "*/.gradle/*" "dist/*" "releases/*"
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaymax-jars
+          path: dist/*.jar
 
       - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ github.ref_name }}
+          name: "Zaymax Optimizer ${{ github.ref_name }}"
           body: |
-            ## ⚡ Zaymax Optimizer ${{ github.ref_name }} (Minecraft Forge 1.20.1)
+            ## Zaymax Optimizer ${{ github.ref_name }} (Multi-Version: 1.20.1 - 1.21.4+)
 
-            ### 🚀 Fitur & Pembaruan v1.0.1:
-            - **Dukungan Resource Pack:**
-              - Bypass format & versi pack (semua pack otomatis kompatibel).
-              - Auto-load & auto-detect resource pack di folder `.minecraft/resourcepacks`.
-              - Tab Resource Pack di menu `Z` (*Aktifkan Semua Pack*, *Reload Pack*, *Buka Folder Pack*).
-            - **Optimasi Anti-Lag Lanjutan:**
-              - **Smart Leaves Culling (Fast Leaves):** Menyembunyikan permukaan daun tertutup di bioma hutan.
-              - **Invisible Entity / Armor Stand Culling:** Melewati render armor stand tak terlihat & marker hologram server.
-            - **Menu Zay (Tombol `Z`):** Pengaturan animasi, partikel, HUD, dan engine optimasi.
-            - **Smooth Zoom (Tombol `C`):** Zoom halus + scroll mouse hingga 30x.
-            - **1-Click Preset:** "PRESET POJAV & LAPTOP KENTANG (BOOST MAX)".
+            ### Supported Versions
+            - **Minecraft 1.20.1** (Forge & Fabric)
+            - **Minecraft 1.21.1** (Fabric)
+            - **Minecraft 1.21.4+** (Fabric)
+
+            ### What's New in v2.0.0
+            - **Real Chunk Anti-Stutter Engine:** Per-frame chunk VBO upload budgeting + low-core CPU thread limiting + safe underground section culling.
+            - **Zero-Allocation HUD:** Background daemon thread telemetry (`CpuMonitor`), zero OS syscalls or `String.format` allocations on the render thread.
+            - **Root-Cause Bug Fixes:** Removed `System.gc()` freeze spikes, fixed `ChatComponent` PoseStack leak, fixed `LevelRenderer` hiding players at 24 blocks, fixed server hologram culling, fixed resource pack auto-load spam, removed `MthMixin` Lithium conflict.
+            - **Buttery Smooth Zoom:** Frame-delta FOV lerp + scroll zoom.
 
             ~ dapa
           files: |

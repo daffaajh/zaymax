@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.zaymax.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockEntityRenderDispatcherMixin",
+    "ChatComponentMixin",
+    "CloudRendererMixin",
+    "EntityRenderDispatcherMixin",
+    "FogRendererMixin",
+    "FramerateLimitTrackerMixin",
+    "GameRendererMixin",
+    "ItemRendererMixin",
+    "LeavesBlockMixin",
+    "LevelRendererMixin",
+    "LivingEntityRendererMixin",
+    "MouseHandlerMixin",
+    "PackCompatibilityMixin",
+    "ParticleEngineMixin",
+    "PauseScreenMixin",
+    "SectionRenderDispatcherMixin",
+    "TextureAtlasSpriteMixin",
+    "WeatherEffectRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
