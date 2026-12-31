@@ -75,7 +75,6 @@ public class ParticleEngineMixin {
         }
         if (!cfg.partDrip && (type == ParticleTypes.DRIPPING_WATER
             || type == ParticleTypes.FALLING_WATER
-            || type == ParticleTypes.LANDING_WATER
             || type == ParticleTypes.DRIPPING_LAVA
             || type == ParticleTypes.FALLING_LAVA
             || type == ParticleTypes.LANDING_LAVA
