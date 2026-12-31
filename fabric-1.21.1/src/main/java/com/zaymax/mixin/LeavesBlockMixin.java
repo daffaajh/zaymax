@@ -14,7 +14,7 @@ public abstract class LeavesBlockMixin extends Block {
     }
 
     @Override
-    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
         if (ZaymaxConfig.get().fastLeaves && adjacentState.getBlock() instanceof LeavesBlock) {
             return true;
         }
