@@ -45,6 +45,8 @@ public final class ZaymaxConfig {
     /** Caps chunk VBO uploads per frame in milliseconds (prevents 50-150ms stutter spikes on Intel HD). */
     public boolean chunkUploadBudget = true;
     public int chunkUploadBudgetMs = 2;
+    /** Automatically tightens chunk upload budget to 1ms during FPS dips (<40 FPS). */
+    public boolean adaptiveChunkBudget = true;
     /** Skips rendering deep underground opaque chunk sections when player is above ground & looking ahead/up. */
     public boolean undergroundCulling = true;
 
@@ -65,6 +67,7 @@ public final class ZaymaxConfig {
     // --- Particles & Animations ---
     public boolean particleLimitEnabled = true;
     public int maxParticleDistance = 32;
+    public int maxParticlesPerTick = 32;
     public boolean partExplosion = true;
     public boolean partWaterSplash = false;
     public boolean partSmoke = false;
@@ -153,6 +156,8 @@ public final class ZaymaxConfig {
         if (blockEntityCullDistance > 128) blockEntityCullDistance = 128;
         if (maxParticleDistance < 8) maxParticleDistance = 8;
         if (maxParticleDistance > 64) maxParticleDistance = 64;
+        if (maxParticlesPerTick < 8) maxParticlesPerTick = 8;
+        if (maxParticlesPerTick > 256) maxParticlesPerTick = 256;
         if (unfocusedFps < 10) unfocusedFps = 10;
         if (unfocusedFps > 60) unfocusedFps = 60;
         if (!"TOP_LEFT".equals(hudPosition) && !"TOP_RIGHT".equals(hudPosition)) {

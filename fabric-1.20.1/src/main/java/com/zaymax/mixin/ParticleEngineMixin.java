@@ -1,6 +1,7 @@
 package com.zaymax.mixin;
 
 import com.zaymax.config.ZaymaxConfig;
+import com.zaymax.util.ChunkBudgetManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
@@ -106,7 +107,7 @@ public class ParticleEngineMixin {
                 double dy = y - cam.y;
                 double dz = z - cam.z;
                 double maxDist = cfg.maxParticleDistance;
-                if (dx * dx + dy * dy + dz * dz > maxDist * maxDist) {
+                if (dx * dx + dy * dy + dz * dz > maxDist * maxDist || !ChunkBudgetManager.allowParticleSpawn()) {
                     cir.setReturnValue(null);
                 }
             }
